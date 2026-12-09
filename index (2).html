@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Meu Dashboard 2027</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f766e">
+<meta name="claude:search" content="Dashboard pessoal de finanças para 2027. A pessoa define a renda mensal, lança gastos por categoria, acompanha o orçamento planejado contra o gasto real, o patrimônio e metas de saúde. Visual simples com barras de progresso. Parecido com planilha de orçamento doméstico.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--ln:#e4e7ec;--ac:#0f766e;--wr:#b45309;--er:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101418;--card:#181d23;--tx:#eef1f4;--mu:#9aa4b2;--ln:#2a313a;--ac:#2dd4bf;--wr:#fbbf24;--er:#f87171}}
+:root[data-theme="dark"]{--bg:#101418;--card:#181d23;--tx:#eef1f4;--mu:#9aa4b2;--ln:#2a313a;--ac:#2dd4bf;--wr:#fbbf24;--er:#f87171}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 14px}
+nav{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+nav button{flex:1;white-space:nowrap}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}button.on,button.pr{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{font-size:12px;color:var(--mu)}.v{font-size:21px;font-weight:650}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:11px}
+.bar{grid-column:1/-1;height:8px;background:var(--ln);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+.f{display:flex;flex-wrap:wrap;gap:8px}.f>*{flex:1 1 130px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left;font-size:14px}
+.x{background:none;border:0;color:var(--er);padding:2px 6px}
+.ok{color:var(--ac)}.wr{color:var(--wr)}.er{color:var(--er)}
+.hide{display:none}
+</style></head><body><main>
+<h1>Meu Dashboard 2027</h1>
+<p class="sub">Lance seus gastos e veja para onde o dinheiro vai.</p>
+<nav id="nav"></nav>
+<section id="t0"></section><section id="t1" class="hide"></section><section id="t2" class="hide"></section><section id="t3" class="hide"></section><section id="t4" class="hide"></section><section id="t5" class="hide"></section>
+</main>
+<script>
+const R=n=>'R$ '+(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hoje=()=>new Date().toISOString().slice(0,10);
+const D={renda:2380,cats:[["Moradia",30],["Alimentação",20],["Transporte",8],["Filha e fins de semana",8],["Saúde e academia",5],["Lazer",3],["Viagem anual",6],["Reserva de emergência",8],["Investimentos",5],["Renda extra e cursos",4],["Imprevistos",3]],gastos:[],marc:{},protMeta:155,lista:[{n:'Ovos (30)',p:180,v:18},{n:'Peito de frango 1,5 kg',p:345,v:27},{n:'Soja texturizada 500 g',p:250,v:8},{n:'Feijão 500 g',p:105,v:5},{n:'Leite em pó 400 g',p:104,v:17},{n:'Aveia 500 g',p:65,v:6},{n:'Arroz 1 kg',p:70,v:5},{n:'Frutas, verduras e legumes',p:0,v:20}],pat:[],saude:[]};
+let S=JSON.parse(JSON.stringify(D)),mes=hoje().slice(0,7),aba=0;
+try{const s=localStorage.getItem('dash2027');if(s)S=Object.assign(S,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem('dash2027',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+function nav(){$('nav').innerHTML=['Resumo','Lançar','Compras','Patrimônio','Saúde','Cardápio'].map((t,i)=>`<button class="${i==aba?'on':''}" onclick="go(${i})">${t}</button>`).join('')}
+function go(i){aba=i;for(let k=0;k<6;k++)$('t'+k).classList.toggle('hide',k!=i);nav();draw()}
+const gm=()=>S.gastos.filter(g=>g.d.slice(0,7)==mes);
+function resumo(){
+ const gs=gm(),tot=gs.reduce((a,g)=>a+g.v,0),sobra=S.renda-tot,somaP=S.cats.reduce((a,c)=>a+c[1],0);
+ let h=`<div class="card"><div class="f"><label class="k">Mês<br><input type="month" value="${mes}" onchange="mes=this.value;draw()"></label><label class="k">Renda mensal (R$)<br><input type="number" value="${S.renda}" onchange="S.renda=+this.value||0;save();draw()"></label></div></div>
+ <div class="g" style="margin-bottom:12px"><div class="card"><div class="k">Gasto no mês</div><div class="v">${R(tot)}</div></div><div class="card"><div class="k">Saldo restante</div><div class="v ${sobra<0?'er':'ok'}">${R(sobra)}</div></div><div class="card"><div class="k">Orçamento alocado</div><div class="v ${somaP!=100?'wr':''}">${somaP}%</div></div></div>
+ <div class="card"><h2>Planejado x gasto</h2>`;
+ S.cats.forEach((c,i)=>{const lim=S.renda*c[1]/100,sp=gs.filter(g=>g.c==c[0]).reduce((a,g)=>a+g.v,0),p=lim?sp/lim*100:0;
+  h+=`<div class="row"><span>${c[0]} <input type="number" value="${c[1]}" style="width:60px;padding:2px 4px" onchange="S.cats[${i}][1]=+this.value||0;save();draw()">%</span><span class="${p>100?'er':p>80?'wr':''}">${R(sp)} / ${R(lim)}</span><div class="bar"><i style="width:${Math.min(p,100)}%;background:${p>100?'var(--er)':p>80?'var(--wr)':'var(--ac)'}"></i></div></div>`});
+ $('t0').innerHTML=h+`<p class="k">Ajuste os percentuais até somar 100%.</p></div>`}
+function lancar(){
+ const op=S.cats.map(c=>`<option>${c[0]}</option>`).join('');
+ let h=`<div class="card"><h2>Novo gasto</h2><div class="f"><input type="date" id="gd" value="${hoje()}"><select id="gc">${op}</select><input type="number" id="gv" placeholder="Valor" step="0.01"><input id="go" placeholder="Descrição"></div><p><button class="pr" onclick="addG()">Adicionar</button></p></div><div class="card tw"><h2>Lançamentos do mês</h2><table><tr><th>Dia</th><th>Categoria</th><th>Valor</th><th></th></tr>`;
+ S.gastos.map((g,i)=>[g,i]).filter(x=>x[0].d.slice(0,7)==mes).sort((a,b)=>b[0].d.localeCompare(a[0].d)).forEach(([g,i])=>h+=`<tr><td>${g.d.slice(8)}/${g.d.slice(5,7)}</td><td>${g.c}<br><span class="k">${g.o||''}</span></td><td>${R(g.v)}</td><td><button class="x" onclick="S.gastos.splice(${i},1);save();draw()">✕</button></td></tr>`);
+ $('t1').innerHTML=h+`</table></div>`}
+function addG(){const v=+$('gv').value;if(!v)return;S.gastos.push({d:$('gd').value||hoje(),c:$('gc').value,v,o:$('go').value});save();draw()}
+function semana(){const d=new Date();d.setDate(d.getDate()-((d.getDay()-3+7)%7));return d.toLocaleDateString('en-CA')}
+function proxQua(){const d=new Date();d.setDate(d.getDate()+((3-d.getDay()+7)%7));return d.toLocaleDateString('pt-BR').slice(0,5)}
+function compras(){
+ const wk=semana(),m=S.marc[wk]||{},qua=new Date().getDay()==3,al=S.cats.find(c=>c[0]=='Alimentação')||['',20];
+ const tot=S.lista.reduce((a,x)=>a+x.v,0),pr=S.lista.reduce((a,x)=>a+x.p,0),orc=S.renda*al[1]/100/4.33,ck=S.lista.reduce((a,x,i)=>a+(m[i]?x.v:0),0),pd=pr/7;
+ let h=`<div class="card"><h2>${qua?'Hoje é quarta: dia de compras!':'Próximas compras: quarta, '+proxQua()}</h2><p class="k">A lista é por semana e as marcações zeram toda quarta.</p></div>
+ <div class="g" style="margin-bottom:12px"><div class="card"><div class="k">Lista estimada</div><div class="v ${tot>orc?'er':''}">${R(tot)}</div></div><div class="card"><div class="k">Orçamento semanal</div><div class="v">${R(orc)}</div></div><div class="card"><div class="k">Proteína por dia</div><div class="v ${pd<S.protMeta?'wr':'ok'}">${pd.toFixed(0)} g</div><div class="k">meta <input type="number" value="${S.protMeta}" style="width:62px;padding:2px 4px" onchange="S.protMeta=+this.value||0;save();draw()"> g</div></div></div>
+ <div class="card tw"><h2>Lista da semana</h2><table>`;
+ S.lista.forEach((x,i)=>h+=`<tr><td><input type="checkbox" ${m[i]?'checked':''} onchange="mk(${i},this.checked)"></td><td>${x.n}<br><span class="k">${x.p} g proteína</span></td><td><input type="number" value="${x.v}" step="0.01" style="width:80px" onchange="S.lista[${i}].v=+this.value||0;save();draw()"></td><td><button class="x" onclick="S.lista.splice(${i},1);save();draw()">✕</button></td></tr>`);
+ h+=`</table><p class="k">Marcado como comprado: ${R(ck)}</p><p><button class="pr" onclick="lancaC(${ck})">Lançar ${R(ck)} em Alimentação</button></p></div>
+ <div class="card"><h2>Adicionar item</h2><div class="f"><input id="cn" placeholder="Item"><input type="number" id="cp" placeholder="Proteína (g)"><input type="number" id="cv" placeholder="Preço (R$)" step="0.01"><button class="pr" onclick="addC()">Adicionar</button></div></div>`;
+ $('t2').innerHTML=h}
+function mk(i,v){const w=semana();S.marc[w]=S.marc[w]||{};S.marc[w][i]=v;save();draw()}
+function lancaC(v){if(!v)return;S.gastos.push({d:hoje(),c:'Alimentação',v,o:'Compras da semana'});save();alert2()}
+function alert2(){aba=0;go(0)}
+function addC(){const n=$('cn').value.trim();if(!n)return;S.lista.push({n,p:+$('cp').value||0,v:+$('cv').value||0});save();draw()}
+
+const CA=[["Seg","Frango grelhado com limão e alho + repolho refogado","Soja à bolonhesa + cenoura ralada"],["Ter","Frango desfiado com tomate e cebola + salada","Soja refogada com legumes"],["Qua","Frango grelhado + couve ou repolho","Soja ao molho de tomate"],["Qui","Frango desfiado + cenoura","Soja refogada com cebola e alho"],["Sex","Frango grelhado + salada de tomate","Soja à bolonhesa"],["Sáb","Frango assado com temperos + legumes","Soja ao molho de tomate"],["Dom","Frango desfiado + salada","Soja refogada com legumes"]];
+const CB=[["Seg","Frango ao molho de tomate","Strogonoff de soja (leite em pó diluído)"],["Ter","Frango assado com páprica e alho","Soja de panela com cenoura"],["Qua","Frango empanado na aveia (forno)","Soja à bolonhesa"],["Qui","Frango desfiado refogado com legumes","Strogonoff de soja"],["Sex","Frango grelhado com ervas","Soja de panela"],["Sáb","Frango assado com limão","Soja à bolonhesa"],["Dom","Frango ao molho com cebola","Strogonoff de soja"]];
+const PREP=["Cozinhar o feijão (500 g) com cebola e alho","Cozinhar o arroz (cerca de 1 kg) e porcionar","Temperar e assar ou grelhar o frango (1,5 kg); desfiar metade","Hidratar a soja (500 g) e fazer 2 preparos","Cozinhar 14 ovos para os lanches","Montar as marmitas: Seg a Qua na geladeira, Qui a Dom no freezer","Lavar e picar os legumes"];
+let ab=Math.floor(Date.now()/6048e5)%2;
+function domKey(){const d=new Date();d.setDate(d.getDate()-d.getDay());return 'p'+d.toLocaleDateString('en-CA')}
+function cardapio(){
+ const k=domKey(),m=S.marc[k]||{},M=ab?CB:CA;
+ let h=`<div class="card"><h2>Cardápio da semana</h2><div class="f"><button class="${ab?'':'on'}" onclick="ab=0;draw()">Semana A</button><button class="${ab?'on':''}" onclick="ab=1;draw()">Semana B</button></div><p class="k">Alterne A e B para não enjoar. Todo dia dá cerca de 155 g de proteína.</p></div>
+ <div class="card"><h2>Todo dia</h2><p><b>Café:</b> 2 ovos mexidos + mingau (40 g aveia + 30 g leite em pó) + banana</p><p><b>Lanche:</b> 2 ovos cozidos + vitamina (25 g leite em pó + 30 g aveia)</p><p><b>Almoço:</b> 70 g arroz cru + 70 g feijão cru + 200 g frango cru</p><p><b>Jantar:</b> 70 g soja seca + 70 g arroz cru</p></div>
+ <div class="card tw"><h2>Almoço e jantar</h2><table><tr><th>Dia</th><th>Almoço</th><th>Jantar</th></tr>${M.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Preparo de domingo</h2>${PREP.map((p,i)=>`<p><label><input type="checkbox" ${m[i]?'checked':''} onchange="mp(${i},this.checked)"> ${p}</label></p>`).join('')}<p class="k">Comida cozida dura 3 dias na geladeira. O restante vai para o freezer e descongela na geladeira na véspera.</p></div>`;
+ $('t5').innerHTML=h}
+function mp(i,v){const k=domKey();S.marc[k]=S.marc[k]||{};S.marc[k][i]=v;save()}
+function patri(){
+ const u=S.pat.length?S.pat[S.pat.length-1].v:0,p=S.pat.length>1?S.pat[0].v:u;
+ let h=`<div class="card"><h2>Patrimônio</h2><p class="k">Some o que você tem guardado e investido e registre o total.</p><div class="f"><input type="date" id="pd" value="${hoje()}"><input type="number" id="pv" placeholder="Total hoje (R$)" step="0.01"><button class="pr" onclick="addP()">Registrar</button></div></div>
+ <div class="g" style="margin-bottom:12px"><div class="card"><div class="k">Atual</div><div class="v">${R(u)}</div></div><div class="card"><div class="k">Crescimento</div><div class="v ok">${R(u-p)}</div></div><div class="card"><div class="k">Meta reserva (6x renda)</div><div class="v">${R(S.renda*6)}</div></div></div><div class="card tw"><table>`;
+ S.pat.forEach((x,i)=>h+=`<tr><td>${x.d.split('-').reverse().join('/')}</td><td>${R(x.v)}</td><td><button class="x" onclick="S.pat.splice(${i},1);save();draw()">✕</button></td></tr>`);
+ $('t3').innerHTML=h+`</table></div>`}
+function addP(){const v=+$('pv').value;if(!v&&v!==0)return;S.pat.push({d:$('pd').value||hoje(),v});S.pat.sort((a,b)=>a.d.localeCompare(b.d));save();draw()}
+function saude(){
+ let h=`<div class="card"><h2>Saúde da semana</h2><div class="f"><input type="date" id="sd" value="${hoje()}"><input type="number" id="sp" placeholder="Peso (kg)" step="0.1"><input type="number" id="st" placeholder="Treinos na semana"><button class="pr" onclick="addS()">Registrar</button></div></div><div class="card tw"><table><tr><th>Data</th><th>Peso</th><th>Treinos</th><th></th></tr>`;
+ S.saude.forEach((x,i)=>h+=`<tr><td>${x.d.split('-').reverse().join('/')}</td><td>${x.p||'-'}</td><td>${x.t??'-'}</td><td><button class="x" onclick="S.saude.splice(${i},1);save();draw()">✕</button></td></tr>`);
+ $('t4').innerHTML=h+`</table></div>`}
+function addS(){const p=+$('sp').value,t=$('st').value;if(!p&&t==='')return;S.saude.push({d:$('sd').value||hoje(),p,t:t===''?null:+t});S.saude.sort((a,b)=>a.d.localeCompare(b.d));save();draw()}
+function draw(){[resumo,lancar,compras,patri,saude,cardapio][aba]()}
+nav();draw();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
